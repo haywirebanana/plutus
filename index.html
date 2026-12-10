@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plutus · Money, zero to hero</title>
+<meta name="description" content="A gamified, Canada-first course on personal finance and accounting.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'>P</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="logo" aria-hidden="true">P</span>
+    <span class="brand-name">Plutus</span>
+    <span class="brand-tag">Money, zero to hero · Canadian edition</span>
+  </a>
+  <div class="stats">
+    <div class="levelbox" aria-live="polite">
+      <div class="levelrow"><strong id="lvl">Level 1</strong><span id="xptext">0 / 150 XP</span></div>
+      <div class="bar"><div id="xpbar" class="bar-fill"></div></div>
+    </div>
+    <span class="pill" id="badges">0 badges</span>
+    <button class="btn ghost small" id="accountBtn" type="button">Sign in</button>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="accountDlg" class="dialog"></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

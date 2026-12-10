@@ -13,9 +13,17 @@ let fb = null;       // { auth, db, ...functions } once Firebase loads
 let user = null;     // signed-in user, if any
 let pushTimer = null;
 
-function blank() { return { done: {}, last: null, updatedAt: 0 }; }
+function blank() { return { done: {}, last: null, lastStep: 0, dict: {}, ach: {}, updatedAt: 0 }; }
 function load() {
-  try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return blank(); }
+  let p;
+  try { p = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { p = blank(); }
+  return migrate(p);
+}
+function migrate(p) {
+  p.ach = p.ach || {}; p.dict = p.dict || {};
+  // v1 stored the module badge on the boss quiz record
+  if (p.done['1.1.7']?.badge && !p.ach['cash-flow-rookie']) p.ach['cash-flow-rookie'] = p.done['1.1.7'].at;
+  return p;
 }
 function saveLocal() { localStorage.setItem(KEY, JSON.stringify(progress)); }
 function emit() { listeners.forEach((fn) => fn(progress)); }
@@ -45,9 +53,35 @@ export function complete(id, { xp, score = null, badge = null }) {
   saveLocal(); emit(); schedulePush();
   return { gained: better ? xp - (prev?.xp || 0) : 0, first: !prev };
 }
-export function setLast(id) {
-  progress.last = id; progress.updatedAt = Date.now(); saveLocal(); schedulePush();
+export function setLast(id, step = 0) {
+  progress.last = id; progress.lastStep = step; progress.updatedAt = Date.now(); saveLocal(); schedulePush();
 }
+
+// ---------- achievements (badges) ----------
+export const getAch = () => progress.ach || (progress.ach = {});
+export function earn(id) {
+  if (getAch()[id]) return false;
+  getAch()[id] = Date.now();
+  touch();
+  return true;
+}
+
+// ---------- personal dictionary ----------
+// Each word remembers where you found it, so you can jump back to that exact step.
+export const getDict = () => progress.dict || (progress.dict = {});
+export function saveWord(w) {
+  const id = w.id || 'c-' + Date.now().toString(36);
+  getDict()[id] = { ...w, id, at: Date.now() };
+  touch();
+  return id;
+}
+export function removeWord(id) {
+  const d = getDict();
+  d[id] = { ...d[id], deleted: true, at: Date.now() }; // keep a tombstone so sync doesn't bring it back
+  touch();
+}
+export const hasWord = (id) => Boolean(getDict()[id] && !getDict()[id].deleted);
+function touch() { progress.updatedAt = Date.now(); saveLocal(); emit(); schedulePush(); }
 export function resetAll() {
   progress = blank(); saveLocal(); emit(); schedulePush(true);
 }
@@ -57,8 +91,14 @@ function merge(a, b) {
   for (const [id, r] of Object.entries(b.done || {})) {
     if (!out.done[id] || (r.xp || 0) > (out.done[id].xp || 0)) out.done[id] = r;
   }
+  out.ach = { ...(b.ach || {}), ...(a.ach || {}) };
+  out.dict = { ...(a.dict || {}) };
+  for (const [id, w] of Object.entries(b.dict || {})) {
+    if (!out.dict[id] || (w.at || 0) > (out.dict[id].at || 0)) out.dict[id] = w;
+  }
   const newer = (a.updatedAt || 0) >= (b.updatedAt || 0) ? a : b;
   out.last = newer.last;
+  out.lastStep = newer.lastStep || 0;
   out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
   return out;
 }
@@ -85,7 +125,7 @@ const ref = () => fb.F.doc(fb.db, 'progress', user.id);
 async function pull() {
   try {
     const snap = await fb.F.getDoc(ref());
-    progress = merge(progress, snap.exists() ? snap.data() : blank());
+    progress = migrate(merge(progress, snap.exists() ? snap.data() : blank()));
     saveLocal();
     await push();
   } catch (e) { console.warn('[plutus] pull failed', e); }

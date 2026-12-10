@@ -8,7 +8,7 @@ A gamified, Canada-first course on personal finance and accounting: a skill tree
 
 - Plain HTML, CSS and JavaScript modules. No build step: open `index.html` through any static server.
 - `js/curriculum.js` is the skill tree. `js/lessons/` holds one file per module.
-- Progress saves in the browser (localStorage). With Supabase configured, signing in with an email link syncs it across devices.
+- Progress saves in the browser (localStorage). With Firebase configured, signing in with Google syncs it across devices (Firestore).
 - Every push to `main` deploys to GitHub Pages via `.github/workflows/pages.yml`.
 
 ## Run locally
@@ -16,13 +16,13 @@ A gamified, Canada-first course on personal finance and accounting: a skill tree
 ```sh
 python3 -m http.server 8000
 # open http://localhost:8000
-```
+## Turning on cloud sync (Firebase, free Spark plan)
 
-## Turning on cloud sync (Supabase)
+1. In the [Firebase console](https://console.firebase.google.com/), create a project (Google Analytics is optional).
+2. **Build > Authentication > Get started > Sign-in method:** enable **Google**.
+3. **Authentication > Settings > Authorized domains:** add `haywirebanana.github.io` (`localhost` is there by default).
+4. **Build > Firestore Database > Create database:** production mode, region `northamerica-northeast2` (Toronto) or any near you.
+5. **Firestore > Rules:** paste `firestore.rules` from this repo and Publish.
+6. **Project settings > Your apps > Web (`</>`):** register an app (no Hosting needed) and copy the `firebaseConfig` values into `js/config.js`.
 
-1. Create a Supabase project.
-2. In **SQL Editor**, run `supabase/schema.sql`.
-3. In **Authentication > URL Configuration**, set Site URL to `https://haywirebanana.github.io/plutus/` and add the same URL under Redirect URLs (plus `http://localhost:8000/` for local testing).
-4. Put the project URL and anon (public) key into `js/config.js`.
-
-The anon key is designed to be public; row-level security in `schema.sql` keeps each person's progress private.
+The web config is designed to be public; `firestore.rules` lets each signed-in person read and write only `progress/{their uid}`.

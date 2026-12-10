@@ -219,24 +219,22 @@ function openAccount() {
   let body;
   if (!store.cloudEnabled()) {
     body = [h('h2', {}, 'Saved on this device'),
-      h('p', { class: 'muted' }, 'Your progress lives in this browser, like a save file on a console. Cloud sync turns on once the Supabase project is connected.'),
+      h('p', { class: 'muted' }, 'Your progress lives in this browser, like a save file on a console. Google sign-in turns on once the Firebase project is connected.'),
       h('div', { class: 'row' }, close)];
   } else if (u) {
     body = [h('h2', {}, 'Synced'),
-      h('p', { class: 'muted' }, `Signed in as ${u.email}. Your progress follows you to any device you sign in on.`),
+      h('p', { class: 'muted' }, `Signed in as ${u.name || u.email}. Your progress follows you to any device you sign in on.`),
       h('div', { class: 'row' }, h('button', { class: 'btn ghost', type: 'button', onclick: async () => { await store.signOut(); dlg.close(); toast('Signed out'); } }, 'Sign out'), close)];
   } else {
-    const input = h('input', { type: 'email', id: 'email', required: true, autocomplete: 'email', placeholder: 'you@example.com' });
     const msg = h('p', { class: 'muted', style: { fontSize: '14px' } });
-    body = [h('form', { onsubmit: async (e) => {
-      e.preventDefault(); msg.textContent = 'Sending…';
-      try { await store.signIn(input.value.trim()); msg.textContent = 'Check your inbox for a sign-in link. Open it in this browser.'; }
-      catch (err) { msg.textContent = 'Could not send the link: ' + err.message; }
-    } },
-      h('h2', {}, 'Sync your progress'),
-      h('p', { class: 'muted' }, 'Sign in with a one-time email link, no password. Anything you have already earned on this device comes with you.'),
-      h('label', { class: 'field', for: 'email' }, 'Email', input),
-      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, 'Email me a link'), close), msg)];
+    body = [h('h2', {}, 'Sync your progress'),
+      h('p', { class: 'muted' }, 'Sign in with Google to save your XP and badges to your account. Anything you have already earned on this device comes with you.'),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', type: 'button', onclick: async () => {
+          msg.textContent = 'Opening Google sign-in…';
+          try { await store.signIn(); dlg.close(); toast('Signed in. Progress synced.'); }
+          catch (err) { msg.textContent = 'Sign-in did not finish: ' + (err.code || err.message); }
+        } }, 'Continue with Google'), close), msg];
   }
   dlg.replaceChildren(...body);
   dlg.showModal();

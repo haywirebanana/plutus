@@ -1,13 +1,15 @@
 // Progress storage. Think of it as a save file with two slots:
 //  - this browser (localStorage), always on, works offline;
-//  - your Supabase account, when you sign in, so progress follows you between devices.
+//  - your Google account via Firebase, when you sign in, so progress follows you between devices.
 // On sign-in the two slots are merged, keeping the best result for each lesson.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { firebaseConfig } from './config.js';
+
+const FB = 'https://www.gstatic.com/firebasejs/13.5.0/';
 
 const KEY = 'plutus.progress.v1';
 const listeners = new Set();
 let progress = load();
-let sb = null;       // Supabase client, if configured
+let fb = null;       // { auth, db, ...functions } once Firebase loads
 let user = null;     // signed-in user, if any
 let pushTimer = null;
 
@@ -18,7 +20,7 @@ function load() {
 function saveLocal() { localStorage.setItem(KEY, JSON.stringify(progress)); }
 function emit() { listeners.forEach((fn) => fn(progress)); }
 
-export const cloudEnabled = () => Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+export const cloudEnabled = () => Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 export const getUser = () => user;
 export const getProgress = () => progress;
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -61,53 +63,50 @@ function merge(a, b) {
   return out;
 }
 
-// ---------- Supabase ----------
+// ---------- Firebase (Google sign-in + Firestore) ----------
 export async function initCloud() {
   if (!cloudEnabled()) return;
-  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
-  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } });
-  const { data } = await sb.auth.getSession();
-  await setUser(data.session?.user || null);
-  sb.auth.onAuthStateChange((_e, session) => {
-    const next = session?.user || null;
-    if ((next && next.id) !== (user && user.id)) setUser(next);
-  });
-  // Clean "?code=..." out of the address bar after a magic-link login.
-  if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + location.hash);
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js'),
+  ]);
+  const app = initializeApp(firebaseConfig);
+  fb = { auth: A.getAuth(app), db: F.getFirestore(app), A, F };
+  A.onAuthStateChanged(fb.auth, (u) => setUser(u));
 }
 
 async function setUser(u) {
-  user = u;
+  user = u ? { id: u.uid, email: u.email, name: u.displayName } : null;
   if (user) await pull();
   emit();
 }
 
+const ref = () => fb.F.doc(fb.db, 'progress', user.id);
+
 async function pull() {
-  const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
-  if (error) { console.warn('[plutus] pull failed', error); return; }
-  progress = merge(progress, data?.data || blank());
-  saveLocal();
-  await push();
+  try {
+    const snap = await fb.F.getDoc(ref());
+    progress = merge(progress, snap.exists() ? snap.data() : blank());
+    saveLocal();
+    await push();
+  } catch (e) { console.warn('[plutus] pull failed', e); }
 }
 
 function schedulePush(now = false) {
-  if (!sb || !user) return;
+  if (!fb || !user) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(push, now ? 0 : 800);
 }
 async function push() {
-  if (!sb || !user) return;
-  const { error } = await sb.from('progress').upsert({ user_id: user.id, data: progress, updated_at: new Date().toISOString() });
-  if (error) console.warn('[plutus] push failed', error);
+  if (!fb || !user) return;
+  try { await fb.F.setDoc(ref(), { ...progress, syncedAt: fb.F.serverTimestamp() }); }
+  catch (e) { console.warn('[plutus] push failed', e); }
 }
 
-export async function signIn(email) {
-  if (!sb) throw new Error('Cloud sync is not set up yet.');
-  const redirect = location.origin + location.pathname;
-  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
-  if (error) throw error;
+export async function signIn() {
+  if (!fb) throw new Error('Cloud sync is not set up yet.');
+  await fb.A.signInWithPopup(fb.auth, new fb.A.GoogleAuthProvider());
 }
 export async function signOut() {
-  if (sb) await sb.auth.signOut();
+  if (fb) await fb.A.signOut(fb.auth);
   user = null; emit();
 }

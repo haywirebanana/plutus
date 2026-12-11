@@ -1,4 +1,5 @@
 // Branch 3 · Accounting basics (the data model)
+import './deep3.js';
 import { h, money, B, quest, calcStep, sortStep, tfStep, orderStep, bossQuiz, bars, stackBar, flow, table, emblem, award, ask } from './kit.js';
 
 // ---------- shared visuals ----------
@@ -142,7 +143,7 @@ const tacc = quest({
   analogy: ['Debits and credits are like git diffs.', 'Every commit has additions and deletions, and they always net out across the files touched. No commit changes one file in isolation.'],
   points: [['Cash got $2,000 from salary (debit, left) and paid $1,450 rent and $120 phone (credits, right).'], ['Every debit has a matching credit somewhere else. Total debits = total credits. Always.']],
   words: [['T-account', 'A simple T drawing of one account: debits on the left, credits on the right.'], ['Double-entry', 'Recording every transaction in at least two accounts so debits equal credits.']],
-  check: [{ q: 'In a T-account, debits go on the…', options: ['Left', 'Right', 'Bottom'], answer: 0, explain: 'Debit = left. That’s literally all it means.' }],
+  check: [{ q: 'In a T-account, debits go on the…', options: ['Left', 'Right', 'Bottom'], answer: 0, explain: 'Debit means the left side. Nothing more.' }],
 });
 
 const dealer = quest({

@@ -1,4 +1,5 @@
 // Branch 5 · Investing (the long-running service)
+import './deep5.js';
 import { h, money, B, quest, calcStep, sortStep, tfStep, orderStep, bossQuiz, bars, stackBar, flow, table, emblem, award, ask, lineChart, legend } from './kit.js';
 
 // Seeded random so charts look the same on every visit.
@@ -45,7 +46,7 @@ const cashEq = quest({
 
 const funds = quest({
   id: '5.1.3', title: 'Mutual funds vs ETFs vs index funds', kind: 'game', format: 'Spot-the-difference game', minutes: 6, xp: 35,
-  takeaway: 'A fund is a basket of investments. An index fund copies a market cheaply. An ETF is a fund that trades on an exchange. Low-cost index ETFs are the beginner’s best friend.',
+  takeaway: 'A fund is a basket of investments. An index fund copies a market cheaply. An ETF is a fund that trades on an exchange. For most people, a low-cost index ETF is the right place to start.',
   lead: ['A ', B('fund'), ' pools money from lots of people to buy a basket. Three words get mixed up all the time:'],
   visual: () => table(['', 'What it is', 'Typical cost'], [['Mutual fund', 'A basket bought from a fund company, priced once a day', 'Often ~1.5%–2.5% a year in Canada'], ['Index fund', 'A basket that copies a market index (like the S&P/TSX)', 'Very low'], ['ETF', 'A fund that trades on a stock exchange all day', 'Index ETFs ~0.05%–0.25%']]),
   points: [['An ETF can be an index fund, and an index fund can be an ETF or a mutual fund. Index = strategy, ETF = wrapper.']],
@@ -56,7 +57,7 @@ const funds = quest({
     ['Index funds try to copy the market, not beat it.', true, 'That’s why they’re cheap.'],
     ['You can buy ETFs on Wealthsimple like a stock.', true, 'They trade on exchanges.'],
     ['Mutual funds trade all day long.', false, 'They’re priced once a day after the close.'],
-    ['A fund holding 9,000 stocks is more diversified than one stock.', true, 'That’s the whole point of a basket.'],
+    ['A fund holding 9,000 stocks is more diversified than one stock.', true, 'One company failing barely moves a basket of 9,000.'],
   ] }),
 });
 
@@ -77,7 +78,7 @@ const boss51 = bossQuiz({ id: '5.1.5', title: 'Boss: Asset Apprentice', badgeNam
   { q: 'Index fund goal?', options: ['Beat the market', 'Copy the market cheaply', 'Avoid stocks'], answer: 1, explain: 'Match, not beat.' },
   { q: 'A DRIP…', options: ['Reinvests payouts automatically', 'Is a type of bond', 'Avoids all tax'], answer: 0, explain: 'Compounding on autopilot.' },
   { q: 'Typical Canadian mutual fund fee vs index ETF?', options: ['Similar', 'Mutual ~2% vs ETF ~0.2%', 'ETFs cost more'], answer: 1, explain: 'Big gap, and it compounds.' },
-], takeaway: 'Stocks own, bonds lend, funds bundle, and cheap index ETFs are the starter kit.' });
+], takeaway: 'Stocks own, bonds lend, funds bundle, and cheap index ETFs are where most people should start.' });
 
 // ===================================================================
 // 5.2 Fees
@@ -129,7 +130,7 @@ const boss52 = bossQuiz({ id: '5.2.3', title: 'Boss: Fee Slayer', badgeName: 'Fe
 const ladder = quest({
   id: '5.3.1', title: 'Risk vs return, and what a crash feels like', format: 'Risk ladder + crash replay', minutes: 6,
   takeaway: 'Higher expected return comes with bigger, scarier drops. Stocks fell about 50% in 2008–09 and about 34% in a month in 2020, then recovered.',
-  lead: ['No free lunch: the investments that grow the most also drop the hardest along the way.'],
+  lead: ['The investments that grow the most also drop the hardest along the way.'],
   visual: () => bars([{ label: 'Cash / HISA', value: 2.5, color: '#15803d', note: 'tiny swings' }, { label: 'Bonds', value: 4, color: '#1d4ed8', note: 'small swings' }, { label: 'Balanced 60/40', value: 5.5, color: '#7c3aed', note: 'medium' }, { label: 'All stocks', value: 7.5, color: '#c2410c', note: 'big swings' }], { fmt: (v) => '~' + v + '%/yr', max: 8 }),
   points: [['Rough long-run return expectations, not promises.'], [B('Drawdown'), ' = drop from a peak. 2008–09: the US market fell ~50% and took years to recover. Early 2020: −34% in about a month, recovered within months.']],
   analogy: ['Volatility is the boss’s random big hits.', 'The fight is winnable, but only if you don’t rage-quit when your HP drops to half.'],
@@ -318,7 +319,7 @@ const crashGame = quest({
       const total = inv + cash;
       if (q >= moves.length) {
         const ref = 20000 * moves.reduce((a, m) => a * (1 + m), 1);
-        box.replaceChildren(h('div', { class: 'big-num small' }, money(total)), h('p', { class: 'lead' }, total >= ref ? 'You held through the storm. That’s the whole game.' : `Holding would have left you with about ${money(ref)}. Selling during the drop cost you.`));
+        box.replaceChildren(h('div', { class: 'big-num small' }, money(total)), h('p', { class: 'lead' }, total >= ref ? 'You held through the crash and came out ahead.' : `Holding would have left you with about ${money(ref)}. Selling during the drop cost you.`));
         if (!sold) award('diamond-hands', 'Diamond Hands');
         api.setScore(sold ? 0.5 : 1); api.open(); return;
       }

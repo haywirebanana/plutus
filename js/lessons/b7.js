@@ -1,4 +1,5 @@
 // Branch 7 · Growing wealth (the roadmap)
+import './deep7.js';
 import { h, money, B, quest, calcStep, sortStep, tfStep, orderStep, bossQuiz, bars, stackBar, flow, table, emblem, award, ask, lineChart, legend } from './kit.js';
 import { rng, normal } from './b5.js';
 import { incomeTax } from './tax.js';
@@ -32,7 +33,7 @@ const order = quest({
   takeaway: 'Starter emergency fund → kill high-interest debt → grab any employer match → full emergency fund → FHSA/TFSA/RRSP → taxable investing.',
   lead: ['Every new dollar has a best next job. This order (popular in Canadian personal finance) handles most situations.'],
   visual: () => flow([['1', '$1k starter fund'], ['2', 'Kill 10%+ debt'], ['3', 'Employer match'], ['4', '3–6 mo fund'], ['5', 'FHSA / TFSA / RRSP'], ['6', 'Taxable account']]),
-  analogy: ['It’s a skill tree.', 'You unlock the basics before the fancy stuff, because each one protects the next.'],
+  analogy: ['It’s a skill tree.', 'You learn the basics before the advanced skills, because each one protects the next.'],
   words: [['Order of operations', 'A priority list for where each extra dollar should go.']],
   play: orderStep({ title: 'Put the money moves in order', items: ['Starter emergency fund', 'Pay off high-interest debt', 'Take the employer match', 'Full emergency fund', 'Fill FHSA / TFSA / RRSP', 'Invest in a taxable account'] }),
 });
@@ -40,7 +41,7 @@ const order = quest({
 const savingsRate = quest({
   id: '7.1.3', title: 'Savings rate: the number that matters most', format: 'Savings-rate slider', level: 'Intermediate', minutes: 5,
   takeaway: 'Your savings rate decides how fast you can reach financial independence far more than your investment returns. 10% → ~50 years; 50% → ~17 years.',
-  lead: ['Early on, the % of income you save matters way more than squeezing an extra 1% of return.'],
+  lead: ['Early on, the % of income you save matters much more than squeezing an extra 1% of return.'],
   words: [['Financial independence', 'Having enough invested that returns can cover your spending without a job.']],
   play: calcStep({
     title: 'Savings rate vs years to independence', help: 'From $0, 5% real return, retire when savings = 25× spending (4% rule).',
@@ -240,7 +241,7 @@ const scams = quest({
     { what: 'Text: “Your Wealthsimple account is locked, log in here: wea1thsimple-help.co”', a: 's', why: 'Fake domain. Open the app yourself instead of tapping links.' },
     { what: 'Discord: “This penny stock will 10× by Friday, buy now!”', a: 's', why: 'Classic pump and dump.' },
     { what: 'Your Notice of Assessment appears in CRA My Account', a: 'l', why: 'Legit, in the official portal you logged into yourself.' },
-    { what: '“Guaranteed 3% per week” crypto trading bot', a: 's', why: 'That’s 300%+ a year “guaranteed”. Nope.' },
+    { what: '“Guaranteed 3% per week” crypto trading bot', a: 's', why: 'That works out to over 300% a year. No real investment can promise that.' },
     { what: 'Your bank calls and asks you to read back the 2FA code', a: 's', why: 'Real banks never ask for your codes.' },
   ], bins: [{ k: 's', name: 'Scam', hint: 'Hang up', color: '#b91c1c', hl: '#fef2f2' }, { k: 'l', name: 'Legit', hint: 'OK', color: '#15803d', hl: '#effaf3' }] }),
 });
@@ -297,7 +298,7 @@ const plan = quest({
 
 const projection = quest({
   id: '7.6.2', title: 'Net worth projection: everything together', kind: 'game', format: 'Full personal finance model', level: 'Advanced', minutes: 7, xp: 50,
-  takeaway: 'Income growth + savings rate + low fees + time = the whole game. You now have every tool to run it.',
+  takeaway: 'Income growth, savings rate, low fees and time drive almost all of the result. You now have the tools to plan each one.',
   lead: ['One model pulling in taxes (Branch 4), savings (1), investing (5) and goals (7). Alberta 2026 tax rates, salary in today’s dollars.'],
   play: calcStep({
     title: 'Your next 35 years', need: 2,

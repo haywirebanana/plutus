@@ -1,4 +1,5 @@
 // Branch 4 · Taxes and registered accounts (the yearly batch job)
+import './deep4.js';
 import { h, money, B, quest, calcStep, sortStep, tfStep, orderStep, bossQuiz, bars, stackBar, flow, table, emblem, award, ask, lineChart, legend } from './kit.js';
 import { FED, AB, bracketTax, marginal, incomeTax, cppEi, LIMITS, FED_BPA, AB_BPA } from './tax.js';
 
@@ -181,7 +182,7 @@ const myAccount = quest({
 const benefits = quest({
   id: '4.2.4', title: 'Common credits, benefits, and why a big refund isn’t a win', kind: 'game', format: 'Refund game', level: 'Intermediate', minutes: 6, xp: 35,
   takeaway: 'File every year (even with low income) to get benefits like the Canada Groceries and Essentials Benefit. A big refund just means you overpaid all year.',
-  lead: ['Filing gets you more than a refund: it unlocks ', B('benefits'), '. And a giant refund isn’t free money, it’s your own money returned without interest.'],
+  lead: ['Filing gets you more than a refund: it’s how you get ', B('benefits'), '. And a giant refund isn’t free money, it’s your own money returned without interest.'],
   points: [['The GST/HST credit became the ', B('Canada Groceries and Essentials Benefit'), ' in 2026. You get it by filing.'], ['The ', B('Canada Workers Benefit'), ' tops up low-income workers.'], ['The Canada Carbon Rebate ended in 2025.'], ['Common credits: tuition, medical, donations, the Canada employment amount.']],
   words: [['Canada Groceries and Essentials Benefit', 'A tax-free quarterly payment for low- and modest-income Canadians. It replaced the GST/HST credit in 2026.'], ['Tax refund', 'Money returned when more tax was withheld than you owed.']],
   play: tfStep({ cards: [
@@ -355,7 +356,7 @@ const location = quest({
     cards: [
       { what: 'US-listed S&P 500 ETF (in USD)', a: 'r', why: 'RRSP: the US treaty skips withholding tax.' },
       { what: 'Canadian dividend stocks', a: 'x', why: 'Taxable account gets the dividend tax credit (also fine in a TFSA).' },
-      { what: 'High-growth investments you’ll hold for decades', a: 't', why: 'TFSA: all that growth is tax-free forever.' },
+      { what: 'High-growth investments you’ll hold for decades', a: 't', why: 'TFSA: the growth is never taxed, even decades later.' },
       { what: 'Bonds paying fully taxed interest', a: 'r', why: 'RRSP shelters fully taxed interest.' },
     ],
     bins: [{ k: 't', name: 'TFSA', hint: 'Growth', color: '#15803d', hl: '#effaf3' }, { k: 'r', name: 'RRSP', hint: 'US + interest', color: '#1d4ed8', hl: '#eef3ff' }, { k: 'x', name: 'Taxable', hint: 'CDN dividends', color: '#7c3aed', hl: '#f5f3ff' }],
@@ -378,9 +379,9 @@ const boss44 = bossQuiz({
 // ===================================================================
 const t2125 = quest({
   id: '4.5.1', title: 'Self-employment basics and form T2125', format: 'Explainer + calculator', level: 'Advanced', minutes: 6,
-  takeaway: 'Side business profit goes on T2125 and is taxed at your marginal rate, plus both halves of CPP. Nobody withholds tax, so set aside about 30% to 35%.',
+  takeaway: 'Side business profit goes on T2125 and is taxed at your marginal rate, plus both halves of CPP. Nobody withholds tax, so set aside about 30% to 40%.',
   lead: ['Side income from freelancing, streaming or reselling is ', B('business income'), '. You report revenue minus expenses on ', B('form T2125'), '.'],
-  points: [['You pay ', B('both halves of CPP'), ' on self-employment profit (11.9% in the base range).'], ['No withholding: set aside 30% to 35% of profit in a separate savings account.']],
+  points: [['You pay ', B('both halves of CPP'), ' on self-employment profit (11.9% in the base range).'], ['No withholding: set aside 30% to 40% of profit in a separate savings account.']],
   words: [['Self-employment income', 'Profit from a business you run yourself. Reported on T2125.']],
   play: calcStep({
     title: 'Side-gig profit on top of your job', controls: [

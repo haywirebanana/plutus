@@ -1,14 +1,21 @@
-// The skill tree. Branches hold modules; modules hold lessons.
+// The skill tree. Branches hold modules; modules hold quests (lessons).
 // Only modules with `lessons` are playable; the rest show as "coming soon".
-import { lessons as m11 } from './lessons/m11.js';
+import { lessons as m11, tankPreview } from './lessons/m11.js';
+import { lessons as m12, preview as p12 } from './lessons/m12.js';
+import { lessons as m13, preview as p13 } from './lessons/m13.js';
+import { lessons as m14, preview as p14 } from './lessons/m14.js';
 
 export const branches = [
   { id: 1, name: 'Foundations', tag: 'The runtime', analogy: 'The operating system your money runs on.',
     modules: [
-      { id: '1.1', name: 'Where money goes', blurb: 'Pay stubs, net worth, inflation', lessons: m11, badge: 'Cash Flow Rookie' },
-      { id: '1.2', name: 'Budgeting systems', blurb: '50/30/20, sinking funds, survival game', count: 7 },
-      { id: '1.3', name: 'Safety nets', blurb: 'Emergency fund, HISA, CDIC, insurance', count: 5 },
-      { id: '1.4', name: 'The math of time', blurb: 'Compound interest, Rule of 72, APR vs APY', count: 6 },
+      { id: '1.1', name: 'Where money goes', blurb: 'Pay stubs, net worth, inflation', lessons: m11, badge: 'Cash Flow Rookie', badgeId: 'cash-flow-rookie', preview: tankPreview,
+        about: 'Follow your money from paycheque to bank account. Then see what you own, what you owe, and why prices keep creeping up.' },
+      { id: '1.2', name: 'Budgeting systems', blurb: '50/30/20, sinking funds, survival game', lessons: m12, badge: 'Budget Boss', badgeId: 'budget-boss', preview: p12,
+        about: 'Build a budget that actually survives real life: pay yourself first, give every dollar a job, automate it, then try to survive a year.' },
+      { id: '1.3', name: 'Safety nets', blurb: 'Emergency fund, HISA, CDIC, insurance', lessons: m13, badge: 'Safety Net Builder', badgeId: 'safety-net', preview: p13,
+        about: 'Make sure one bad month can’t wreck you: emergency funds, the right accounts, what’s protected, and what to insure.' },
+      { id: '1.4', name: 'The math of time', blurb: 'Compound interest, Rule of 72, APR vs APY', lessons: m14, badge: 'Time Bender', badgeId: 'time-bender', preview: p14,
+        about: 'The cheat codes: compound interest, the Rule of 72, real vs sticker rates, and why starting at 23 is a superpower.' },
     ] },
   { id: 2, name: 'Credit and debt', tag: 'Memory management' },
   { id: 3, name: 'Accounting', tag: 'The data model' },

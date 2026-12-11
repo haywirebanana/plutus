@@ -1,7 +1,6 @@
 import { h, toast, confetti, lockIcon } from './ui.js';
 import * as store from './store.js';
 import { branches, findModule, findLesson } from './curriculum.js';
-import { tankPreview } from './lessons/m11.js';
 import { setHere } from './tools.js';
 import { BADGES, findBadge, medal } from './badges.js';
 
@@ -43,19 +42,27 @@ function current(m) {
 }
 const questNo = (m, l) => m.lessons.indexOf(l) + 1;
 
+// The module you're working on: the one with your last opened (unfinished) quest, else the first unfinished one.
+function currentModule(f) {
+  const p = store.getProgress();
+  const found = p.last && findLesson(p.last);
+  if (found && !isDone(p.last)) return found.module;
+  return f.modules.find((m) => m.lessons && nextLesson(m)) || null;
+}
+
 // ---------- hub ----------
 function renderHub() {
   const f = branches[0];
-  const m11 = f.modules[0];
+  const cm = currentModule(f);
   const branchDone = f.modules.reduce((s, m) => s + moduleProgress(m).done, 0);
   const branchTotal = f.modules.reduce((s, m) => s + moduleProgress(m).total, 0);
-  const cur = current(m11);
+  const cur = cm && current(cm);
 
   const node = (b, small = false) => {
     if (b.id === 1) {
       return h('a', { class: 'node active', href: '#/m/1.1' },
         h('span', { class: 'num' }, b.id),
-        h('span', { class: 'nlabel' }, h('strong', {}, b.name), h('small', {}, `${Math.round(branchDone / branchTotal * 100)}% · ${cur ? 'on ' + cur.lesson.id : '1.1 cleared'}`)),
+        h('span', { class: 'nlabel' }, h('strong', {}, b.name), h('small', {}, `${Math.round(branchDone / branchTotal * 100)}% · ${cur ? 'on ' + cur.lesson.id : 'cleared!'}`)),
         h('span', { class: 'you' }, 'You'));
     }
     return h('div', { class: 'node locked' + (b.side ? ' side' : ''), title: 'Locked: finish the branch above first' },
@@ -77,23 +84,23 @@ function renderHub() {
   if (cur) {
     const l = cur.lesson, n = l.steps.length;
     cont = h('section', { class: 'card continue' },
-      h('div', { class: 'preview' }, tankPreview()),
+      h('div', { class: 'preview' }, cm.preview()),
       h('div', { class: 'info' },
         h('span', { class: 'eyebrow' }, cur.midway ? 'You’re in the middle of' : store.getProgress().last ? 'Up next' : 'Start your first quest'),
         h('h2', {}, `${l.id} · ${l.title}`),
         h('div', { class: 'pills', style: { marginTop: '4px' } },
-          h('span', { class: 'step-pill' }, `Quest ${questNo(m11, l)} of ${m11.lessons.length}` + (cur.midway ? ` · step ${cur.step + 1} of ${n}` : '')),
+          h('span', { class: 'step-pill' }, `${cm.id} · Quest ${questNo(cm, l)} of ${cm.lessons.length}` + (cur.midway ? ` · step ${cur.step + 1} of ${n}` : '')),
           xpPill('+' + l.xp + ' XP'), timePill(l.minutes),
           h('span', { class: 'muted', style: { fontSize: '13px' } }, l.format))),
       h('a', { class: 'btn', href: `#/l/${l.id}/${cur.step}` }, cur.midway ? 'Resume' : store.getProgress().last ? 'Continue' : 'Start'));
   } else {
     cont = h('section', { class: 'card continue' },
-      h('div', { class: 'preview' }, tankPreview()),
+      h('div', { class: 'preview' }, f.modules[3].preview()),
       h('div', { class: 'info' },
-        h('span', { class: 'eyebrow' }, 'Module cleared'),
-        h('h2', {}, 'You finished 1.1 · Where money goes'),
-        h('span', { class: 'muted' }, 'Module 1.2 Budgeting systems is next. Replay any quest to beat your score.')),
-      h('a', { class: 'btn ghost', href: '#/m/1.1' }, 'Review'));
+        h('span', { class: 'eyebrow' }, 'Branch cleared'),
+        h('h2', {}, 'Foundations complete! 🎉'),
+        h('span', { class: 'muted' }, 'Branch 2, Credit and debt, is next. Replay any quest to beat your score.')),
+      h('a', { class: 'btn ghost', href: '#/badges' }, 'Trophy case'));
   }
 
   const tiles = f.modules.map((m) => {
@@ -102,7 +109,7 @@ function renderHub() {
     const status = !playable ? h('span', { class: 'status muted' }, 'Coming soon')
       : p.done === p.total ? h('span', { class: 'status', style: { color: 'var(--green)' } }, 'Cleared ✓')
       : h('span', { class: 'status', style: { color: 'var(--blue)' } }, `${p.done} of ${p.total}`);
-    const c = playable && current(m);
+    const c = playable && m === cm && current(m);
     const body = [
       h('div', { class: 'top' }, h('strong', {}, `${m.id} ${m.name}`), status),
       h('span', { class: 'muted', style: { fontSize: '14px' } }, m.blurb),
@@ -114,7 +121,9 @@ function renderHub() {
     return playable ? h('a', { class: 'card tile', href: '#/m/' + m.id }, body) : h('div', { class: 'card tile soon' }, body);
   });
 
-  const bossDone = store.getAch()['cash-flow-rookie'];
+  const bm = cm || f.modules[3];
+  const boss = bm.lessons[bm.lessons.length - 1];
+  const bossDone = store.getAch()[bm.badgeId];
   const earned = Object.keys(store.getAch()).length;
   app.replaceChildren(h('div', { class: 'wrap' }, h('div', { class: 'hub' }, tree,
     h('div', { class: 'stack', style: { gap: '22px' } },
@@ -124,18 +133,18 @@ function renderHub() {
         h('p', { class: 'muted', style: { fontSize: '14px', marginTop: '-6px' } }, 'The operating system your money runs on. If cash flow is buggy, nothing else works.'),
         h('div', { class: 'grid2' }, tiles)),
       h('section', { class: 'side-row' },
-        h('a', { class: 'card', href: '#/l/1.1.7', style: { textDecoration: 'none', color: 'inherit' } },
+        h('a', { class: 'card', href: `#/l/${boss.id}/0`, style: { textDecoration: 'none', color: 'inherit' } },
           h('div', { class: 'icon-box', style: { borderColor: 'var(--gold)', color: 'var(--gold)' } }, '★'),
-          h('div', { class: 'stack', style: { gap: '2px' } }, h('strong', { style: { fontSize: '14px' } }, 'Boss quiz: Cash Flow Rookie'),
-            h('span', { class: 'muted', style: { fontSize: '12px' } }, bossDone ? 'Beaten. Replay to beat your score.' : 'End of Module 1.1 · earns a badge'))),
+          h('div', { class: 'stack', style: { gap: '2px' } }, h('strong', { style: { fontSize: '14px' } }, 'Boss quiz: ' + bm.badge),
+            h('span', { class: 'muted', style: { fontSize: '12px' } }, bossDone ? 'Beaten. Replay to beat your score.' : `End of Module ${bm.id} · earns a badge`))),
         h('a', { class: 'card', href: '#/badges', style: { textDecoration: 'none', color: 'inherit' } },
-          h('div', { style: { width: '44px', flexShrink: 0 } }, medal(findBadge('cash-flow-rookie'), { size: 44, locked: !bossDone })),
+          h('div', { style: { width: '44px', flexShrink: 0 } }, medal(findBadge(bm.badgeId), { size: 44, locked: !bossDone })),
           h('div', { class: 'stack', style: { gap: '2px' } }, h('strong', { style: { fontSize: '14px' } }, 'Trophy case'),
             h('span', { class: 'muted', style: { fontSize: '12px' } }, `${earned} of ${BADGES.length} badges collected`))),
         h('div', { class: 'card' },
           h('div', { class: 'icon-box', style: { fontFamily: 'monospace' } }, '</>'),
           h('div', { class: 'stack', style: { gap: '2px' } }, h('strong', { style: { fontSize: '14px' } }, 'Side quests (Python)'),
-            h('span', { class: 'muted', style: { fontSize: '12px' } }, 'First one drops with Module 1.4 · optional'))))))));
+            h('span', { class: 'muted', style: { fontSize: '12px' } }, 'Compound simulator in 1.4 · optional'))))))));
 }
 
 // ---------- trophy case ----------
@@ -182,7 +191,7 @@ function renderModule(id) {
     h('div', { class: 'module-head' },
       h('span', { class: 'eyebrow' }, 'Branch 1 · Foundations · Module ' + m.id),
       h('h1', {}, m.name),
-      h('p', { class: 'muted' }, 'Follow your money from paycheque to bank account. Then see what you own, what you owe, and why prices keep creeping up. Beat the boss quiz for the ' + m.badge + ' badge.'),
+      h('p', { class: 'muted' }, m.about + ' Beat the boss quiz for the ' + m.badge + ' badge.'),
       h('div', { class: 'row', style: { gap: '12px', marginTop: '6px' } },
         h('div', { class: 'bar', style: { flex: '1', maxWidth: '320px' } }, h('div', { class: 'bar-fill', style: { width: p.pct + '%' } })),
         h('span', { class: 'muted', style: { fontSize: '14px' } }, `${p.done} of ${p.total} quests`),
@@ -238,8 +247,9 @@ function renderLesson(id, startStep = 0) {
     const before = store.levelInfo().level;
     const { gained } = store.complete(lesson.id, { xp, score, badge: lesson.kind === 'boss' && passed ? module.badge : null });
     store.earn('first-quest');
-    if (lesson.kind === 'boss' && passed) store.earn('cash-flow-rookie');
-    if (lesson.kind === 'boss' && score === 1) store.earn('flawless');
+    if (lesson.kind === 'boss' && passed) store.earn(module.badgeId);
+    if (lesson.kind === 'boss' && score === 1) store.earn(lesson.perfect ? lesson.perfect[0] : 'flawless');
+    if (branches[0].modules.every((m) => store.getAch()[m.badgeId])) store.earn('foundations');
     const fresh = Object.keys(store.getAch()).filter((k) => !achBefore.has(k)).map(findBadge).filter(Boolean);
     const after = store.levelInfo().level;
     const nl = nextLesson(module);

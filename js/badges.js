@@ -10,6 +10,14 @@ const ICONS = {
   pie: 'M12 3v9h9A9 9 0 1 1 12 3M15 3.5A9 9 0 0 1 20.5 9H15z',
   crown: 'M3 18h18M4 16l-1-9 5 4 4-7 4 7 5-4-1 9z',
   book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7M8 11h5',
+  jars: 'M5 8h5v12H5zM14 4h5v16h-5zM5 14h5M14 12h5',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+  clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 3',
+  heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+  bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z',
+  gem: 'M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 18M15 3l-3 18',
+  tower: 'M6 21V9l-2-2V3h3v2h2V3h6v2h2V3h3v4l-2 2v12zM10 21v-5h4v5',
 };
 
 export const BADGES = [
@@ -20,6 +28,15 @@ export const BADGES = [
   { id: 'perfect-split', name: 'Perfect Split', how: 'Hit exactly 50/30/20 in Split the Paycheque.', icon: 'pie', c1: '#fdba74', c2: '#c2410c' },
   { id: 'flawless', name: 'Flawless Victory', how: 'Get 8 of 8 on the Cash Flow Rookie boss quiz.', icon: 'crown', c1: '#fca5a5', c2: '#b91c1c' },
   { id: 'word-collector', name: 'Word Collector', how: 'Save 5 words to your dictionary.', icon: 'book', c1: '#99f6e4', c2: '#0f766e' },
+  { id: 'budget-boss', name: 'Budget Boss', how: 'Pass the Module 1.2 boss quiz.', icon: 'jars', c1: '#93c5fd', c2: '#1e40af', big: true },
+  { id: 'survivor', name: 'Survivor', how: 'Get through all 12 months of Budget Survival without touching the credit card.', icon: 'heart', c1: '#fda4af', c2: '#be123c' },
+  { id: 'budget-flawless', name: 'Budget Flawless', how: 'Get every question right on the Budget Boss quiz.', icon: 'star', c1: '#a5b4fc', c2: '#4338ca' },
+  { id: 'safety-net', name: 'Safety Net Builder', how: 'Pass the Module 1.3 boss quiz.', icon: 'shield', c1: '#86efac', c2: '#166534', big: true },
+  { id: 'safety-flawless', name: 'Untouchable', how: 'Get every question right on the Safety Net Builder quiz.', icon: 'gem', c1: '#5eead4', c2: '#115e59' },
+  { id: 'time-bender', name: 'Time Bender', how: 'Pass the Module 1.4 boss quiz.', icon: 'clock', c1: '#d8b4fe', c2: '#7e22ce', big: true },
+  { id: 'speed-demon', name: 'Speed Demon', how: 'Get 7 of 8 in the Rule of 72 speed round.', icon: 'bolt', c1: '#fde047', c2: '#a16207' },
+  { id: 'time-flawless', name: 'Chrono Master', how: 'Get every question right on the Time Bender quiz.', icon: 'star', c1: '#f0abfc', c2: '#a21caf' },
+  { id: 'foundations', name: 'Foundations Cleared', how: 'Earn all four Module 1 boss badges.', icon: 'tower', c1: '#fcd34d', c2: '#92400e', big: true },
 ];
 export const findBadge = (id) => BADGES.find((b) => b.id === id);
 

@@ -8,6 +8,7 @@ import * as b2 from './lessons/b2.js';
 import * as b3 from './lessons/b3.js';
 import * as b4 from './lessons/b4.js';
 import * as b5 from './lessons/b5.js';
+import * as b6 from './lessons/b6.js';
 
 const soon = (id, name, tag, blurb, extra = {}) => ({ id, name, tag, blurb, modules: [], ...extra });
 
@@ -28,7 +29,7 @@ export const branches = [
   { id: 3, name: 'Accounting', tag: 'The data model', ...b3.branch },
   { id: 4, name: 'Taxes and accounts', tag: 'The yearly batch job', ...b4.branch },
   { id: 5, name: 'Investing', tag: 'The long-running service', ...b5.branch },
-  soon(6, 'Backtest lab', 'Optional side lab', 'Markets, trading reality checks, and why backtests lie.', { side: true }),
+  { id: 6, name: 'Backtest lab', tag: 'Optional side lab', side: true, ...b6.branch },
   soon(7, 'Growing wealth', 'The roadmap', 'Goals, income, big decisions, retirement, and your own one-page plan.'),
 ];
 

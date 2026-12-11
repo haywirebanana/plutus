@@ -1,4 +1,5 @@
 // Branch 2 · Credit and debt
+import './deep2.js'; // must load before the modules so quests pick up their deep dives
 import { module as m21 } from './m21.js';
 import { module as m22 } from './m22.js';
 import { module as m23 } from './m23.js';

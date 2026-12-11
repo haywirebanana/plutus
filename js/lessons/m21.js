@@ -82,7 +82,7 @@ const whichNumber = quest({
   words: [['Statement balance', 'What you owed when the billing cycle closed. Paying it in full by the due date avoids interest.'], ['Minimum payment', 'The smallest payment that keeps your account in good standing. Interest still applies to what’s left.']],
   play: tfStep({ cards: [
     ['Paying the minimum on time avoids interest.', false, 'It only avoids the late fee. Interest is charged on the unpaid part, usually from the purchase date.'],
-    ['Paying the statement balance in full avoids interest on purchases.', true, 'That’s the whole trick of the grace period.'],
+    ['Paying the statement balance in full avoids interest on purchases.', true, 'That’s what the grace period is for.'],
     ['You need to pay the current balance to avoid interest.', false, 'You can, but you don’t have to. The newer purchases belong to the next statement.'],
     ['Missing a payment by 30+ days can hurt your credit score.', true, 'Lenders report late payments to the credit bureaus, and payment history is the biggest part of your score.'],
     ['Autopay for the statement balance is the easiest way to never pay interest.', true, 'Set it once, forget it. Just keep enough in chequing.'],
@@ -123,7 +123,7 @@ const interest = quest({
 const fees = quest({
   id: '2.1.5', title: 'Spot the fee: cash advances, transfers, foreign spending', kind: 'game', format: 'Spot-the-fee hunt', level: 'Intermediate', minutes: 5, xp: 35,
   takeaway: 'Never use a credit card for cash. Watch for the ~2.5% foreign fee abroad, and read the fee on any balance transfer.',
-  lead: ['Cards hide fees in a few classic spots. Learn them once and you’ll spot them forever.'],
+  lead: ['Most card fees come from three places: taking cash, moving a balance, and spending in another currency.'],
   points: [
     [B('Cash advance'), ': taking cash (or cash-like stuff, like some e-transfers or gambling) on a credit card. Fee + higher interest from day one, no grace period.'],
     [B('Balance transfer'), ': moving debt to a new card at a promo rate (like 0% to 3.99%). Usually a 1% to 3% fee, and the rate jumps when the promo ends.'],

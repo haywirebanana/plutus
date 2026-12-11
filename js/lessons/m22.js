@@ -90,10 +90,10 @@ const fromScratch = quest({
   points: [
     ['See an account you don’t recognize? Could be a mistake or fraud. Dispute it with the bureau online.'],
     ['No history yet? Start with one simple card (a student card, or a ', B('secured card'), ' where your deposit is the limit).'],
-    ['Put one small bill on it, autopay the full statement balance, repeat for 6 to 12 months. That’s it.'],
+    ['Put one small bill on it, autopay the full statement balance, repeat for 6 to 12 months.'],
   ],
   words: [['Secured credit card', 'A card backed by your own deposit, which becomes your limit. Great for building credit from zero.']],
-  play: orderStep({ title: 'Build credit from zero', items: ['Get a simple no-fee or secured card', 'Put one small recurring bill on it', 'Set autopay for the full statement balance', 'Keep utilization low', 'Check your report after 6–12 months'], why: 'Slow and boring is the cheat code here.' }),
+  play: orderStep({ title: 'Build credit from zero', items: ['Get a simple no-fee or secured card', 'Put one small recurring bill on it', 'Set autopay for the full statement balance', 'Keep utilization low', 'Check your report after 6–12 months'], why: 'Most people with excellent scores did exactly this for a few years.' }),
   check: [{ q: 'You find a cell phone account on your report that you never opened. Best move?', options: ['Ignore it, it’ll fall off', 'Dispute it with the bureau and check for identity theft', 'Pay it to be safe'], answer: 1, explain: 'Dispute it and treat it as possible fraud. Consider a fraud alert on your file.' }],
 });
 
@@ -118,7 +118,7 @@ const scoreSim = {
       const box = h('div', { class: 'stack' });
       function draw() {
         if (r >= ROUNDS.length) {
-          box.replaceChildren(gauge(score), h('p', { class: 'lead', style: { textAlign: 'center' } }, score >= 760 ? 'Excellent. Lenders will fight over you.' : score >= 700 ? 'Solid. A few choices cost you.' : 'Rough run. Replay and pick the boring options.'),
+          box.replaceChildren(gauge(score), h('p', { class: 'lead', style: { textAlign: 'center' } }, score >= 760 ? 'Excellent. You’d qualify for the best rates.' : score >= 700 ? 'Solid. A few choices cost you.' : 'Rough run. Replay and try the choices that keep balances low and payments on time.'),
             h('div', { class: 'row', style: { justifyContent: 'center' } }, h('button', { class: 'btn ghost', type: 'button', onclick: () => { r = 0; score = 680; log.replaceChildren(); draw(); } }, 'Play again')));
           api.setScore(Math.max(0.4, Math.min(1, (score - 560) / 200)));
           if (score >= 760) award('score-climber', 'Score Climber');

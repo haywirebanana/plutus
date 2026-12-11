@@ -145,8 +145,25 @@ export const segmented = (opts, value, onpick) => {
 
 // A standard quest. The first step is the explainer; then `play` steps; then check questions.
 // visual: a Node or () => Node shown under the lead.
+// Deep-dive content, registered by id from the deepN.js files (imported before the lessons).
+export const DEEP = {};
+export const deep = (map) => Object.assign(DEEP, map);
+// Blocks: string/array = paragraph · { ex: [[label, value], ...], title } = worked example · { tip } = side note · { list: [...] } · Node
+function renderBlock(b) {
+  if (b instanceof Node) return b;
+  if (typeof b === 'string' || Array.isArray(b)) return h('p', { class: 'body' }, b);
+  if (b.ex) return h('div', { class: 'worked' }, b.title ? h('strong', {}, b.title) : null,
+    h('div', { class: 'wrows' }, b.ex.map(([k, v, cls]) => h('div', { class: 'wrow ' + (cls || '') }, h('span', {}, k), h('span', {}, v)))));
+  if (b.tip) return h('div', { class: 'tipbox' }, h('strong', {}, b.label || 'Good to know: '), b.tip);
+  if (b.list) return h('ul', { class: 'keypoints' }, b.list.map((x) => h('li', {}, x)));
+  return null;
+}
+const deepSteps = (id) => [].concat(DEEP[id] || []).map((d) => () => [h('span', { class: 'eyebrow' }, d.eyebrow || 'Up close'), h('h2', {}, d.title), ...d.body.map(renderBlock)]);
+
 export function quest({ id, title, kind = 'lesson', format, level = 'Beginner', minutes = 5, xp = 30, takeaway, heading, lead, visual, analogy: an, points, words, play = [], check = [] }) {
   const n = +id.split('.').pop();
+  const extra = deepSteps(id);
+  minutes += extra.length * 2;
   return {
     id, title, kind, format, level, minutes, xp, takeaway,
     steps: [
@@ -155,6 +172,7 @@ export function quest({ id, title, kind = 'lesson', format, level = 'Beginner', 
         an ? analogyBox(an[0], an[1]) : null,
         points ? h('ul', { class: 'keypoints' }, points.map((p) => h('li', {}, p))) : null,
         words ? wordBankFn(api, words) : null].filter(Boolean),
+      ...extra,
       ...[].concat(play),
       ...check.map(ask),
     ],

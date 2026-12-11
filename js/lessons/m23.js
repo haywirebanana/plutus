@@ -5,7 +5,7 @@ const goodBad = quest({
   id: '2.3.1', title: 'Good debt vs bad debt', kind: 'game', format: 'Sort-the-debt game', minutes: 5, xp: 35,
   takeaway: 'Debt is “good” when it buys something that grows your income or net worth, at a rate lower than what it earns you. High-rate debt for stuff that loses value is bad.',
   lead: ['Not all debt is evil. Ask two questions: ', B('What does it buy?'), ' and ', B('What rate does it cost?')],
-  analogy: ['Debt is borrowed XP boost.', 'Borrowing to unlock a skill that pays forever (education, a home) can be a power move. Borrowing at 25% to buy skins that vanish next patch is just losing.'],
+  analogy: ['Debt is borrowed XP boost.', 'Borrowing to unlock a skill that pays forever (education, a home) can pay off for years. Borrowing at 25% for skins that vanish next patch just costs you.'],
   points: [['Usually OK: low-rate debt for things that grow value or income (school, a reasonable home).'], ['Usually bad: high-rate debt for things that lose value fast (gadgets, vacations, a car you can’t afford).']],
   words: [['Good debt', 'Borrowing at a reasonable rate for something likely to raise your income or net worth.'], ['Bad debt', 'High-interest borrowing for things that lose value or don’t pay you back.']],
   play: sortStep({
@@ -123,7 +123,7 @@ const traps = quest({
       { what: 'Borrow $500 until payday, pay back $570 in 2 weeks', a: 't', why: '$70 on $500 is $14 per $100. Repeat that all year and it’s over 300% annual.' },
       { what: '4 interest-free payments for a $200 jacket you already budgeted for', a: 'f', why: 'If it’s truly 0% and already in the budget, it’s basically paying cash in slices.' },
       { what: 'Five different BNPL plans running at once', a: 't', why: 'Stacking is how people lose track and get hit with late fees.' },
-      { what: 'Rent-to-own TV for $25 a week for 2 years', a: 't', why: '$2,600 for a TV that costs $700. Ouch.' },
+      { what: 'Rent-to-own TV for $25 a week for 2 years', a: 't', why: 'You’d pay $2,600 for a TV that costs $700 in a store.' },
       { what: 'Using your emergency fund for a surprise bill', a: 'f', why: 'That’s exactly what it’s for. Then rebuild it.' },
       { what: '“No credit check, instant cash, low weekly payments!”', a: 't', why: 'No credit check usually means very high rates. Red flag.' },
     ],

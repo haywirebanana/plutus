@@ -474,3 +474,13 @@ a.pill:hover { background: var(--gold-soft); }
 .tbl { display: block; overflow-x: auto; }
 .txt { padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 10px; font: inherit; font-size: 15px; background: #fff; }
 .txt:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.stage p.body { font-size: 16.5px; line-height: 1.65; color: var(--ink-2); max-width: 68ch; margin: 0; }
+.worked { border: 1.5px solid var(--line-2); border-radius: 14px; padding: 14px 16px; background: #fbfbf8; display: flex; flex-direction: column; gap: 8px; }
+.wrows { display: flex; flex-direction: column; }
+.wrow { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.wrow:last-child { border-bottom: 0; }
+.wrow span:last-child { font-weight: 600; text-align: right; }
+.wrow.total { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 700; }
+.wrow.bad span:last-child { color: var(--orange); }
+.wrow.good span:last-child { color: var(--green); }
+.tipbox { padding: 12px 16px; border-left: 4px solid var(--blue); background: var(--blue-soft); border-radius: 0 10px 10px 0; line-height: 1.55; }

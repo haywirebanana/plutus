@@ -452,3 +452,11 @@ a.pill:hover { background: var(--gold-soft); }
 .taccount .tcols > div:first-child { border-right: 3px solid var(--ink); }
 .taccount small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; }
 .chip.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+.buckets-row { display: flex; gap: 8px; align-items: flex-end; }
+.tbucket { flex: 1; height: 90px; border: 2px solid var(--line-2); border-top: 0; border-radius: 0 0 10px 10px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; overflow: hidden; }
+.tbucket .tfill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#93c5fd, #2563eb); transition: height .5s ease; }
+.tbucket .trate { position: relative; font-weight: 700; font-size: 15px; }
+.tbucket small { position: relative; font-size: 11px; color: var(--ink-2); padding-bottom: 4px; }
+.boxes .outer { border: 3px dashed var(--green); border-radius: 16px; padding: 28px 16px 16px; position: relative; max-width: 520px; margin: 0 auto; }
+.boxes .tag { position: absolute; top: -12px; left: 16px; background: var(--green); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; }
+.boxes .inner { padding: 12px 16px; border-radius: 10px; background: #fff; border: 1.5px solid var(--line-2); animation: rise .4s ease both; font-weight: 600; }

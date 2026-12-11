@@ -6,6 +6,7 @@ import { lessons as m13, preview as p13 } from './lessons/m13.js';
 import { lessons as m14, preview as p14 } from './lessons/m14.js';
 import * as b2 from './lessons/b2.js';
 import * as b3 from './lessons/b3.js';
+import * as b4 from './lessons/b4.js';
 
 const soon = (id, name, tag, blurb, extra = {}) => ({ id, name, tag, blurb, modules: [], ...extra });
 
@@ -24,7 +25,7 @@ export const branches = [
     ] },
   { id: 2, name: 'Credit and debt', tag: 'Memory management', ...b2.branch },
   { id: 3, name: 'Accounting', tag: 'The data model', ...b3.branch },
-  soon(4, 'Taxes and accounts', 'The yearly batch job', 'How Canadian tax works, filing your return, and TFSA vs RRSP vs FHSA.'),
+  { id: 4, name: 'Taxes and accounts', tag: 'The yearly batch job', ...b4.branch },
   soon(5, 'Investing', 'The long-running service', 'ETFs, fees, risk, and building a simple portfolio you mostly leave alone.'),
   soon(6, 'Backtest lab', 'Optional side lab', 'Markets, trading reality checks, and why backtests lie.', { side: true }),
   soon(7, 'Growing wealth', 'The roadmap', 'Goals, income, big decisions, retirement, and your own one-page plan.'),

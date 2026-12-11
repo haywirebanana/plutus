@@ -259,6 +259,7 @@ function renderLesson(id, startStep = 0) {
     if (lesson.kind === 'boss' && score === 1 && (lesson.perfect || module.id === '1.1')) store.earn(lesson.perfect ? lesson.perfect[0] : 'flawless');
     const br = branchOf(module);
     if (br.badge && br.modules.every((m) => store.getAch()[m.badgeId])) store.earn(br.badge.id);
+    if (branches.every((b) => b.badge && store.getAch()[b.badge.id])) store.earn('plutus-legend');
     const fresh = Object.keys(store.getAch()).filter((k) => !achBefore.has(k)).map(findBadge).filter(Boolean);
     const after = store.levelInfo().level;
     const nl = nextLesson(module);

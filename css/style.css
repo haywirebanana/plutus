@@ -472,3 +472,5 @@ a.pill:hover { background: var(--gold-soft); }
 .wf span { height: 18px; border-radius: 4px; background: #f0efea; }
 .wf .tr { background: #93c5fd; } .wf .te { background: #f97316; }
 .tbl { display: block; overflow-x: auto; }
+.txt { padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 10px; font: inherit; font-size: 15px; background: #fff; }
+.txt:focus { outline: 2px solid var(--blue); outline-offset: 1px; }

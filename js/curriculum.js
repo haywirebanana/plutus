@@ -9,6 +9,7 @@ import * as b3 from './lessons/b3.js';
 import * as b4 from './lessons/b4.js';
 import * as b5 from './lessons/b5.js';
 import * as b6 from './lessons/b6.js';
+import * as b7 from './lessons/b7.js';
 
 const soon = (id, name, tag, blurb, extra = {}) => ({ id, name, tag, blurb, modules: [], ...extra });
 
@@ -30,7 +31,7 @@ export const branches = [
   { id: 4, name: 'Taxes and accounts', tag: 'The yearly batch job', ...b4.branch },
   { id: 5, name: 'Investing', tag: 'The long-running service', ...b5.branch },
   { id: 6, name: 'Backtest lab', tag: 'Optional side lab', side: true, ...b6.branch },
-  soon(7, 'Growing wealth', 'The roadmap', 'Goals, income, big decisions, retirement, and your own one-page plan.'),
+  { id: 7, name: 'Growing wealth', tag: 'The roadmap', ...b7.branch },
 ];
 
 export const allModules = branches.flatMap((b) => b.modules || []);

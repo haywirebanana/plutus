@@ -111,7 +111,8 @@ export function bossQuiz({ id, title, badgeName, perfect, questions, takeaway, m
 }
 
 // Tiny line chart in SVG. series: [{ values: [..], color, label }]
-export function lineChart(series, { w = 520, h: H = 240, yFmt = money, xLabel = (i) => i } = {}) {
+const compact = (v) => (Math.abs(v) >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : Math.abs(v) >= 1e4 ? '$' + Math.round(v / 1e3) + 'k' : money(v));
+export function lineChart(series, { w = 520, h: H = 240, yFmt = compact, xLabel = (i) => i } = {}) {
   const all = series.flatMap((s) => s.values);
   const max = Math.max(1, ...all), n = Math.max(...series.map((s) => s.values.length));
   const px = (i) => 44 + (i / Math.max(1, n - 1)) * (w - 60), py = (v) => H - 28 - (v / max) * (H - 48);

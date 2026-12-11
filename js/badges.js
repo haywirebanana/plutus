@@ -1,5 +1,6 @@
 // Badges: collectible medals. Each one is earned once and kept forever.
 import { h } from './ui.js';
+import { branches } from './curriculum.js';
 
 // Simple 24x24 line icons drawn inside each medal.
 const ICONS = {
@@ -18,6 +19,31 @@ const ICONS = {
   star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z',
   gem: 'M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 18M15 3l-3 18',
   tower: 'M6 21V9l-2-2V3h3v2h2V3h6v2h2V3h3v4l-2 2v12zM10 21v-5h4v5',
+  card: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  gauge: 'M4 16a8 8 0 1 1 16 0M12 16l4-5M4 16h2M18 16h2',
+  house: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',
+  chain: 'M9 15l6-6M10 6l2-2a4 4 0 0 1 6 6l-2 2M14 18l-2 2a4 4 0 0 1-6-6l2-2',
+  scale: 'M12 4v16M7 20h10M4 8h16M4 8l-2 6h6zM20 8l-2 6h6z',
+  ledger: 'M5 3h14v18H5zM12 3v18M7 8h3M14 8h3M7 12h3M14 12h3',
+  sheet: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3',
+  chartup: 'M4 20V4M4 20h16M7 15l4-4 3 3 5-6',
+  receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  leaf: 'M5 19C5 9 12 4 20 4c0 8-5 15-15 15zM5 19l8-8',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  box: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',
+  pizza: 'M12 3l9 17H3zM9 13h.01M14 15h.01M12 9h.01',
+  drop: 'M12 3s7 7 7 11a7 7 0 0 1-14 0c0-4 7-11 7-11z',
+  dice: 'M4 4h16v16H4zM8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01',
+  compass: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15.5 8.5l-2 5-5 2 2-5z',
+  hourglass: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9',
+  flask: 'M9 3h6M10 3v6l-5 10h14l-5-10V3M7 15h10',
+  candle: 'M8 3v4M8 17v4M6 7h4v10H6zM16 5v3M16 15v4M14 8h4v7h-4z',
+  bug: 'M9 7a3 3 0 0 1 6 0M7 9h10v6a5 5 0 0 1-10 0zM12 9v11M3 13h4M17 13h4M4 8l3 2M20 8l-3 2',
+  target: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2',
+  rocket: 'M12 3c4 2 6 6 6 11l-3 3H9l-3-3c0-5 2-9 6-11zM12 9h.01M9 17l-2 4M15 17l2 4',
+  map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
+  key: 'M14 10a4 4 0 1 0-4 4M10 14l-6 6M6 18l2 2M8 16l2 2',
+  flag: 'M5 21V4M5 4h12l-2 4 2 4H5',
 };
 
 export const BADGES = [
@@ -38,6 +64,15 @@ export const BADGES = [
   { id: 'time-flawless', name: 'Chrono Master', how: 'Get every question right on the Time Bender quiz.', icon: 'star', c1: '#f0abfc', c2: '#a21caf' },
   { id: 'foundations', name: 'Foundations Cleared', how: 'Earn all four Module 1 boss badges.', icon: 'tower', c1: '#fcd34d', c2: '#92400e', big: true },
 ];
+// Group 0 = general, otherwise the branch number.
+const GENERAL = new Set(['first-quest', 'word-collector']);
+BADGES.forEach((b) => { b.group = GENERAL.has(b.id) ? 0 : 1; });
+for (const br of branches) {
+  if (br.id === 1 || !(br.modules || []).length) continue;
+  br.modules.forEach((m) => BADGES.push({ id: m.badgeId, name: m.badge, how: `Pass the Module ${m.id} boss quiz.`, icon: m.icon || 'star', c1: m.c1 || br.c1, c2: m.c2 || br.c2, big: true, group: br.id }));
+  (br.extras || []).forEach((x) => BADGES.push({ c1: br.c1, c2: br.c2, ...x, group: br.id }));
+  if (br.badge) BADGES.push({ c1: '#fcd34d', c2: '#92400e', ...br.badge, how: br.badge.how || `Earn every Branch ${br.id} boss badge.`, big: true, group: br.id });
+}
 export const findBadge = (id) => BADGES.find((b) => b.id === id);
 
 let uid = 0;

@@ -23,7 +23,7 @@ export const slider = ({ label, min, max, step, value, fmt = money, oninput, id 
 };
 
 export const binStyle = (b) => ({ borderColor: b.color, color: b.color, '--hl': b.hl || '#f8faff' });
-export const binRow = (bins) => h('div', { class: 'bins', style: { gridTemplateColumns: `repeat(${bins.length}, minmax(0, 1fr))` } },
+export const binRow = (bins) => h('div', { class: 'bins', style: { '--cols': bins.length } },
   bins.map((b) => h('div', { class: 'bin', style: binStyle(b) }, h('strong', {}, b.name), h('small', {}, b.hint))));
 
 // A one-question step that gates "Next" until answered.
@@ -83,7 +83,7 @@ export function sortStep(cfg) {
     show();
     return [h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('h2', {}, cfg.title), prog),
       h('p', { class: 'muted' }, cfg.help || 'Tap a box, then lock it in. You can change your pick until you lock it.'),
-      cardBox, h('div', { class: 'bins', style: { gridTemplateColumns: `repeat(${cfg.bins.length}, minmax(0, 1fr))` } }, binEls),
+      cardBox, h('div', { class: 'bins', style: { '--cols': cfg.bins.length } }, binEls),
       h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, action), fb,
       h('div', { class: 'stack', style: { gap: '6px' } }, h('span', { class: 'eyebrow' }, 'Your answers'), hist)];
   };
@@ -129,3 +129,123 @@ export function lineChart(series, { w = 520, h: H = 240, yFmt = money, xLabel = 
   return svg;
 }
 export const legend = (series) => h('div', { class: 'pills' }, series.map((s) => h('span', { class: 'legend' }, h('i', { style: { background: s.color } }), s.label)));
+
+// ===========================================================================
+// v4 builders: most quests are content + one interactive + a check question.
+// ===========================================================================
+export const segmented = (opts, value, onpick) => {
+  const seg = h('div', { class: 'seg', role: 'group' });
+  opts.forEach(([v, label]) => {
+    const b = h('button', { type: 'button', class: v === value ? 'on' : '', onclick: () => { [...seg.children].forEach((x) => x.classList.toggle('on', x === b)); onpick(v); } }, label);
+    seg.append(b);
+  });
+  return seg;
+};
+
+// A standard quest. The first step is the explainer; then `play` steps; then check questions.
+// visual: a Node or () => Node shown under the lead.
+export function quest({ id, title, kind = 'lesson', format, level = 'Beginner', minutes = 5, xp = 30, takeaway, heading, lead, visual, analogy: an, points, words, play = [], check = [] }) {
+  const n = +id.split('.').pop();
+  return {
+    id, title, kind, format, level, minutes, xp, takeaway,
+    steps: [
+      (api) => [...intro('Quest ' + n, heading || title, lead),
+        visual ? (typeof visual === 'function' ? visual(api) : visual) : null,
+        an ? analogyBox(an[0], an[1]) : null,
+        points ? h('ul', { class: 'keypoints' }, points.map((p) => h('li', {}, p))) : null,
+        words ? wordBankFn(api, words) : null].filter(Boolean),
+      ...[].concat(play),
+      ...check.map(ask),
+    ],
+  };
+}
+import { analogy as analogyBox } from '../ui.js';
+import { wordBank as wordBankFn } from '../tools.js';
+
+// Sliders / pickers that redraw a view. controls: [{ key, label, min, max, step, value, fmt } | { key, label, options: [[v, label]], value }]
+export function calcStep({ eyebrow = 'Try it', title, help, controls, view, need = 2, after }) {
+  return (api) => {
+    const v = Object.fromEntries(controls.map((c) => [c.key, c.value]));
+    let touched = 0;
+    const out = h('div', { class: 'stack' });
+    const draw = () => out.replaceChildren(...[].concat(view(v)).filter(Boolean));
+    const bump = () => { draw(); if (++touched >= need) api.open(); };
+    if (need > 0) api.gate('Play with the controls');
+    const ctrls = controls.map((c) => c.options
+      ? h('div', { class: 'control' }, h('label', {}, c.label), segmented(c.options, c.value, (x) => { v[c.key] = x; bump(); }))
+      : slider({ label: c.label, min: c.min, max: c.max, step: c.step, value: c.value, fmt: c.fmt || money, oninput: (x) => { v[c.key] = x; bump(); } }));
+    draw();
+    return [h('span', { class: 'eyebrow' }, eyebrow), h('h2', {}, title), help ? h('p', { class: 'muted' }, help) : null,
+      h('div', { class: 'two-col', style: { alignItems: 'start' } }, h('div', { class: 'stack' }, ctrls), out), after || null].filter(Boolean);
+  };
+}
+
+// True/false lightning round, built on the sort game.
+export const tfStep = ({ title = 'True or false?', cards, badge }) => sortStep({
+  title, prompt: 'True or false?', badge, help: 'Read it, pick a side, lock it in.',
+  cards: cards.map(([what, t, why]) => ({ what, a: t ? 't' : 'f', why })),
+  bins: [{ k: 't', name: 'True', hint: 'Facts', color: '#15803d', hl: '#effaf3' }, { k: 'f', name: 'False', hint: 'Myth', color: '#c2410c', hl: '#fff4ed' }],
+});
+
+// Put the steps in order. items: correct order. Tap to add; undo/reset.
+export function orderStep({ title, help = 'Tap the cards in the right order.', items, why }) {
+  return (api) => {
+    api.gate('Put them all in order');
+    const deck = [...items.keys()].sort(() => Math.random() - 0.5);
+    const picked = [];
+    const pool = h('div', { class: 'chips' }), seq = h('ol', { class: 'order-seq' }), fb = h('div');
+    const check = h('button', { class: 'btn', type: 'button', disabled: true, onclick: () => grade() }, 'Check order');
+    const reset = h('button', { class: 'btn ghost', type: 'button', onclick: () => { picked.length = 0; fb.replaceChildren(); draw(); } }, 'Reset');
+    function draw() {
+      pool.replaceChildren(...deck.filter((i) => !picked.includes(i)).map((i) => h('button', { class: 'chip', type: 'button', onclick: () => { picked.push(i); draw(); } }, items[i])));
+      seq.replaceChildren(...picked.map((i) => h('li', {}, items[i])));
+      check.disabled = picked.length !== items.length;
+    }
+    function grade() {
+      const right = picked.filter((i, k) => i === k).length;
+      [...seq.children].forEach((li, k) => li.classList.add(picked[k] === k ? 'ok' : 'no'));
+      fb.replaceChildren(h('div', { class: 'feedback ' + (right === items.length ? 'good' : 'bad') },
+        h('strong', {}, right === items.length ? 'Perfect order. ' : `${right} of ${items.length} in the right spot. `),
+        'The right order: ', items.join(' → '), '. ', why || ''));
+      check.disabled = true; reset.disabled = true; pool.replaceChildren();
+      api.setScore(Math.max(0.4, right / items.length)); api.open();
+    }
+    draw();
+    return [h('span', { class: 'eyebrow' }, 'Order up'), h('h2', {}, title), h('p', { class: 'muted' }, help), pool, seq,
+      h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, reset, check), fb];
+  };
+}
+
+// Horizontal bars. rows: [{ label, value, color, note }]
+export function bars(rows, { fmt = money, max } = {}) {
+  const m = max || Math.max(1, ...rows.map((r) => Math.abs(r.value)));
+  return h('div', { class: 'hbars' }, rows.map((r) => h('div', { class: 'hbar' },
+    h('span', { class: 'hl' }, r.label),
+    h('div', { class: 'ht' }, h('div', { class: 'hf', style: { width: Math.max(1, Math.abs(r.value) / m * 100) + '%', background: r.color || 'var(--blue)' } })),
+    h('span', { class: 'hv' }, fmt(r.value), r.note ? h('small', {}, ' ' + r.note) : null))));
+}
+
+// One bar split into coloured parts. parts: [{ label, value, color }]
+export function stackBar(parts, { fmt = money } = {}) {
+  const tot = parts.reduce((s, p) => s + Math.max(0, p.value), 0) || 1;
+  return h('div', { class: 'stack', style: { gap: '8px' } },
+    h('div', { class: 'sbar' }, parts.map((p) => h('div', { style: { width: Math.max(0, p.value) / tot * 100 + '%', background: p.color }, title: p.label }))),
+    h('div', { class: 'pills' }, parts.map((p) => h('span', { class: 'legend' }, h('i', { style: { background: p.color } }), `${p.label}: ${fmt(p.value)}`))));
+}
+
+// A left-to-right pipeline of boxes. steps: strings or [title, sub]
+export const flow = (steps) => h('div', { class: 'flow' }, steps.map((s, i) => [i ? h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→') : null,
+  h('div', { class: 'fbox', style: { animationDelay: i * 150 + 'ms' } }, h('strong', {}, [].concat(s)[0]), [].concat(s)[1] ? h('small', {}, [].concat(s)[1]) : null)]));
+
+// A simple table. rows: arrays of cells.
+export const table = (head, rows) => h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, head.map((c) => h('th', {}, c)))),
+  h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c))))));
+
+// Generic hub preview: an emblem with a big glyph and a caption.
+export const emblem = (glyph, caption, color = '#2563eb') => () => h('div', { class: 'emblem', style: { '--c': color } },
+  h('div', { class: 'glyph' }, glyph), h('small', {}, caption));
+
+// Monthly loan payment (annuity). rate = yearly %, n = months.
+export const payment = (P, rate, n) => { const r = rate / 1200; return r ? P * r / (1 - (1 + r) ** -n) : P / n; };
+export const fmtPct = (v) => (Math.round(v * 100) / 100) + '%';
+export const years = (v) => v + (v === 1 ? ' year' : ' years');

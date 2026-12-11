@@ -1,6 +1,6 @@
 import { h, toast, confetti, lockIcon } from './ui.js';
 import * as store from './store.js';
-import { branches, findModule, findLesson } from './curriculum.js';
+import { branches, findModule, findLesson, findBranch, branchOf, allModules } from './curriculum.js';
 import { setHere } from './tools.js';
 import { BADGES, findBadge, medal } from './badges.js';
 
@@ -43,32 +43,38 @@ function current(m) {
 const questNo = (m, l) => m.lessons.indexOf(l) + 1;
 
 // The module you're working on: the one with your last opened (unfinished) quest, else the first unfinished one.
-function currentModule(f) {
+function currentModule() {
   const p = store.getProgress();
   const found = p.last && findLesson(p.last);
   if (found && !isDone(p.last)) return found.module;
-  return f.modules.find((m) => m.lessons && nextLesson(m)) || null;
+  // Prefer the next unfinished module in the branch you were last in, then anywhere.
+  const lastB = found && branchOf(found.module);
+  return (lastB && lastB.modules.find((m) => nextLesson(m))) || allModules.find((m) => m.lessons && nextLesson(m)) || null;
 }
 
 // ---------- hub ----------
-function renderHub() {
-  const f = branches[0];
-  const cm = currentModule(f);
-  const branchDone = f.modules.reduce((s, m) => s + moduleProgress(m).done, 0);
-  const branchTotal = f.modules.reduce((s, m) => s + moduleProgress(m).total, 0);
+const SIDE_QUESTS = 'https://github.com/haywirebanana/plutus/tree/main/side-quests';
+function branchStats(b) {
+  const ms = (b.modules || []).filter((m) => m.lessons);
+  const done = ms.reduce((s, m) => s + moduleProgress(m).done, 0);
+  const total = ms.reduce((s, m) => s + moduleProgress(m).total, 0);
+  return { done, total, pct: total ? Math.round(done / total * 100) : 0 };
+}
+function renderHub(bid) {
+  const cm = currentModule();
+  const sel = (bid && findBranch(bid)) || (cm && branchOf(cm)) || branches[0];
   const cur = cm && current(cm);
 
   const node = (b, small = false) => {
-    if (b.id === 1) {
-      return h('a', { class: 'node active', href: '#/m/1.1' },
-        h('span', { class: 'num' }, b.id),
-        h('span', { class: 'nlabel' }, h('strong', {}, b.name), h('small', {}, `${Math.round(branchDone / branchTotal * 100)}% · ${cur ? 'on ' + cur.lesson.id : 'cleared!'}`)),
-        h('span', { class: 'you' }, 'You'));
-    }
-    return h('div', { class: 'node locked' + (b.side ? ' side' : ''), title: 'Locked: finish the branch above first' },
-      h('span', { class: 'num' }, b.id),
-      h('span', { class: 'nlabel' }, h('span', {}, b.name), small ? null : h('small', {}, b.tag)),
-      small ? null : lockIcon());
+    const st = branchStats(b);
+    const ready = (b.modules || []).length > 0;
+    const isSel = b === sel, isHere = cm && branchOf(cm) === b;
+    const cls = 'node ' + (isSel ? 'active' : ready ? 'open' : 'locked') + (b.side ? ' side' : '') + (ready && st.done === st.total ? ' done' : '');
+    const sub = !ready ? 'Being built' : st.done === st.total ? 'Cleared ✓' : st.done ? `${st.pct}% done` : b.tag;
+    const kids = [h('span', { class: 'num' }, b.id),
+      h('span', { class: 'nlabel' }, small ? h('span', {}, b.name) : h('strong', {}, b.name), h('small', {}, sub)),
+      isHere ? h('span', { class: 'you' }, 'You') : null];
+    return ready ? h('a', { class: cls, href: '#/b/' + b.id }, kids) : h('div', { class: cls, title: 'Coming soon' }, kids, small ? null : lockIcon());
   };
   const Br = (i) => branches[i];
   const tree = h('aside', { class: 'card tree', 'aria-label': 'Skill tree' },
@@ -78,7 +84,7 @@ function renderHub() {
     node(Br(3)), h('div', { class: 'link' }),
     node(Br(4)), h('div', { class: 'link' }),
     h('div', { class: 'tree-row' }, node(Br(5), true), node(Br(6), true)),
-    h('p', { class: 'tree-note' }, 'Branches unlock as you clear the ones above. Dashed = optional side lab. Credit and Accounting can go in either order.'));
+    h('p', { class: 'tree-note' }, 'Every branch is open. Recommended: top to bottom. Credit and Accounting go in either order. Dashed = optional lab, best after Investing.'));
 
   let cont;
   if (cur) {
@@ -95,76 +101,78 @@ function renderHub() {
       h('a', { class: 'btn', href: `#/l/${l.id}/${cur.step}` }, cur.midway ? 'Resume' : store.getProgress().last ? 'Continue' : 'Start'));
   } else {
     cont = h('section', { class: 'card continue' },
-      h('div', { class: 'preview' }, f.modules[3].preview()),
+      h('div', { class: 'preview' }, branches[0].modules[3].preview()),
       h('div', { class: 'info' },
-        h('span', { class: 'eyebrow' }, 'Branch cleared'),
-        h('h2', {}, 'Foundations complete! 🎉'),
-        h('span', { class: 'muted' }, 'Branch 2, Credit and debt, is next. Replay any quest to beat your score.')),
+        h('span', { class: 'eyebrow' }, 'Everything cleared'),
+        h('h2', {}, 'You beat the whole tree! 🎉'),
+        h('span', { class: 'muted' }, 'Replay any quest to beat your score, or chase the badges you missed.')),
       h('a', { class: 'btn ghost', href: '#/badges' }, 'Trophy case'));
   }
 
-  const tiles = f.modules.map((m) => {
+  const mods = sel.modules || [];
+  const tiles = mods.map((m) => {
     const p = moduleProgress(m);
-    const playable = Boolean(m.lessons);
-    const status = !playable ? h('span', { class: 'status muted' }, 'Coming soon')
-      : p.done === p.total ? h('span', { class: 'status', style: { color: 'var(--green)' } }, 'Cleared ✓')
+    const status = p.done === p.total ? h('span', { class: 'status', style: { color: 'var(--green)' } }, 'Cleared ✓')
       : h('span', { class: 'status', style: { color: 'var(--blue)' } }, `${p.done} of ${p.total}`);
-    const c = playable && m === cm && current(m);
-    const body = [
+    const c = m === cm && current(m);
+    return h('a', { class: 'card tile', href: '#/m/' + m.id },
       h('div', { class: 'top' }, h('strong', {}, `${m.id} ${m.name}`), status),
       h('span', { class: 'muted', style: { fontSize: '14px' } }, m.blurb),
-      h('div', { class: 'bar' }, h('div', { class: 'bar-fill' + (p.done === p.total && playable ? ' green' : ''), style: { width: p.pct + '%' } })),
-      playable
-        ? h('div', { class: 'pills' }, xpPill(`${p.xp} / ${p.maxXp} XP`, p.xp > 0), c ? h('span', { class: 'here' }, `▶ Now: ${c.lesson.id}`) : null)
-        : h('span', { class: 'muted', style: { fontSize: '12px' } }, `${p.total} lessons · unlocks soon`),
-    ];
-    return playable ? h('a', { class: 'card tile', href: '#/m/' + m.id }, body) : h('div', { class: 'card tile soon' }, body);
+      h('div', { class: 'bar' }, h('div', { class: 'bar-fill' + (p.done === p.total ? ' green' : ''), style: { width: p.pct + '%' } })),
+      h('div', { class: 'pills' }, xpPill(`${p.xp} / ${p.maxXp} XP`, p.xp > 0), c ? h('span', { class: 'here' }, `▶ Now: ${c.lesson.id}`) : null));
   });
 
-  const bm = cm || f.modules[3];
-  const boss = bm.lessons[bm.lessons.length - 1];
-  const bossDone = store.getAch()[bm.badgeId];
+  const bm = (cm && branchOf(cm) === sel ? cm : mods.find((m) => nextLesson(m))) || mods[mods.length - 1];
+  const boss = bm && bm.lessons[bm.lessons.length - 1];
+  const bossDone = bm && store.getAch()[bm.badgeId];
   const earned = Object.keys(store.getAch()).length;
   app.replaceChildren(h('div', { class: 'wrap' }, h('div', { class: 'hub' }, tree,
     h('div', { class: 'stack', style: { gap: '22px' } },
       cont,
       h('section', { class: 'stack', style: { gap: '12px' } },
-        h('h2', { style: { fontSize: '19px' } }, 'Branch 1 · Foundations'),
-        h('p', { class: 'muted', style: { fontSize: '14px', marginTop: '-6px' } }, 'The operating system your money runs on. If cash flow is buggy, nothing else works.'),
-        h('div', { class: 'grid2' }, tiles)),
+        h('div', { class: 'branch-head' }, h('h2', { style: { fontSize: '19px' } }, `Branch ${sel.id} · ${sel.name}`), h('span', { class: 'pill' }, sel.tag)),
+        h('p', { class: 'muted', style: { fontSize: '14px', marginTop: '-6px' } }, sel.blurb),
+        mods.length ? h('div', { class: 'grid2' }, tiles) : h('div', { class: 'card tile soon' }, h('strong', {}, 'Coming soon'), h('span', { class: 'muted' }, 'This branch is being built.'))),
       h('section', { class: 'side-row' },
-        h('a', { class: 'card', href: `#/l/${boss.id}/0`, style: { textDecoration: 'none', color: 'inherit' } },
+        boss ? h('a', { class: 'card', href: `#/l/${boss.id}/0`, style: { textDecoration: 'none', color: 'inherit' } },
           h('div', { class: 'icon-box', style: { borderColor: 'var(--gold)', color: 'var(--gold)' } }, '★'),
           h('div', { class: 'stack', style: { gap: '2px' } }, h('strong', { style: { fontSize: '14px' } }, 'Boss quiz: ' + bm.badge),
-            h('span', { class: 'muted', style: { fontSize: '12px' } }, bossDone ? 'Beaten. Replay to beat your score.' : `End of Module ${bm.id} · earns a badge`))),
+            h('span', { class: 'muted', style: { fontSize: '12px' } }, bossDone ? 'Beaten. Replay to beat your score.' : `End of Module ${bm.id} · earns a badge`))) : null,
         h('a', { class: 'card', href: '#/badges', style: { textDecoration: 'none', color: 'inherit' } },
-          h('div', { style: { width: '44px', flexShrink: 0 } }, medal(findBadge(bm.badgeId), { size: 44, locked: !bossDone })),
+          h('div', { style: { width: '44px', flexShrink: 0 } }, medal(findBadge(bm ? bm.badgeId : 'first-quest') || BADGES[0], { size: 44, locked: !bossDone })),
           h('div', { class: 'stack', style: { gap: '2px' } }, h('strong', { style: { fontSize: '14px' } }, 'Trophy case'),
             h('span', { class: 'muted', style: { fontSize: '12px' } }, `${earned} of ${BADGES.length} badges collected`))),
-        h('div', { class: 'card' },
+        h('a', { class: 'card', href: SIDE_QUESTS, target: '_blank', rel: 'noopener', style: { textDecoration: 'none', color: 'inherit' } },
           h('div', { class: 'icon-box', style: { fontFamily: 'monospace' } }, '</>'),
           h('div', { class: 'stack', style: { gap: '2px' } }, h('strong', { style: { fontSize: '14px' } }, 'Side quests (Python)'),
-            h('span', { class: 'muted', style: { fontSize: '12px' } }, 'Compound simulator in 1.4 · optional'))))))));
+            h('span', { class: 'muted', style: { fontSize: '12px' } }, 'Optional scripts on GitHub'))))))));
 }
 
 // ---------- trophy case ----------
 function renderBadges() {
   const ach = store.getAch();
   const n = Object.keys(ach).length;
+  const groups = [{ id: 0, name: 'General' }, ...branches.map((b) => ({ id: b.id, name: `Branch ${b.id} · ${b.name}` }))];
   app.replaceChildren(h('div', { class: 'wrap', style: { maxWidth: '980px' } },
     h('a', { class: 'back', href: '#/' }, '← Back to hub'),
     h('div', { class: 'module-head' },
       h('span', { class: 'eyebrow' }, 'Trophy case'),
       h('h1', {}, `${n} of ${BADGES.length} badges`),
       h('p', { class: 'muted' }, 'Every badge is earned once and kept forever. Locked ones tell you how to get them.')),
-    h('div', { class: 'trophies' }, BADGES.map((b) => {
-      const at = ach[b.id];
-      return h('div', { class: 'card trophy' + (at ? '' : ' locked') },
-        medal(b, { size: 110, locked: !at }),
-        h('strong', {}, b.name),
-        h('small', {}, b.how),
-        at ? h('span', { class: 'date' }, 'Earned ' + new Date(at).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })) : null);
-    }))));
+    groups.map((g) => {
+      const list = BADGES.filter((b) => b.group === g.id);
+      if (!list.length) return null;
+      const got = list.filter((b) => ach[b.id]).length;
+      return h('section', { class: 'trophy-group' }, h('h2', {}, `${g.name} `, h('span', { class: 'muted', style: { fontSize: '14px', fontWeight: 400 } }, `${got} / ${list.length}`)),
+        h('div', { class: 'trophies' }, list.map((b) => {
+          const at = ach[b.id];
+          return h('div', { class: 'card trophy' + (at ? '' : ' locked') },
+            medal(b, { size: 110, locked: !at }),
+            h('strong', {}, b.name),
+            h('small', {}, b.how),
+            at ? h('span', { class: 'date' }, 'Earned ' + new Date(at).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })) : null);
+        })));
+    })));
 }
 
 // ---------- module page ----------
@@ -189,7 +197,7 @@ function renderModule(id) {
   app.replaceChildren(h('div', { class: 'wrap', style: { maxWidth: '860px' } },
     h('a', { class: 'back', href: '#/' }, '← Back to hub'),
     h('div', { class: 'module-head' },
-      h('span', { class: 'eyebrow' }, 'Branch 1 · Foundations · Module ' + m.id),
+      h('span', { class: 'eyebrow' }, `Branch ${branchOf(m).id} · ${branchOf(m).name} · Module ${m.id}`),
       h('h1', {}, m.name),
       h('p', { class: 'muted' }, m.about + ' Beat the boss quiz for the ' + m.badge + ' badge.'),
       h('div', { class: 'row', style: { gap: '12px', marginTop: '6px' } },
@@ -248,8 +256,9 @@ function renderLesson(id, startStep = 0) {
     const { gained } = store.complete(lesson.id, { xp, score, badge: lesson.kind === 'boss' && passed ? module.badge : null });
     store.earn('first-quest');
     if (lesson.kind === 'boss' && passed) store.earn(module.badgeId);
-    if (lesson.kind === 'boss' && score === 1) store.earn(lesson.perfect ? lesson.perfect[0] : 'flawless');
-    if (branches[0].modules.every((m) => store.getAch()[m.badgeId])) store.earn('foundations');
+    if (lesson.kind === 'boss' && score === 1 && (lesson.perfect || module.id === '1.1')) store.earn(lesson.perfect ? lesson.perfect[0] : 'flawless');
+    const br = branchOf(module);
+    if (br.badge && br.modules.every((m) => store.getAch()[m.badgeId])) store.earn(br.badge.id);
     const fresh = Object.keys(store.getAch()).filter((k) => !achBefore.has(k)).map(findBadge).filter(Boolean);
     const after = store.levelInfo().level;
     const nl = nextLesson(module);
@@ -325,6 +334,7 @@ function route() {
   if (kind === 'm') renderModule(id);
   else if (kind === 'l') renderLesson(id, +step || 0);
   else if (kind === 'badges') renderBadges();
+  else if (kind === 'b') renderHub(+id);
   else renderHub();
   renderHeader();
   app.focus({ preventScroll: true });

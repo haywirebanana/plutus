@@ -446,3 +446,9 @@ a.pill:hover { background: var(--gold-soft); }
 .cal-d.due { background: #15803d; }
 .bins { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
 @media (max-width: 640px) { .bins { grid-template-columns: repeat(min(var(--cols, 3), 2), minmax(0, 1fr)); } .hbar { grid-template-columns: 1fr auto; } .hbar .ht { grid-column: 1 / -1; grid-row: 2; } .cal { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.taccount { min-width: 170px; border-top: 3px solid var(--ink); padding-top: 6px; text-align: center; }
+.taccount .tcols { display: grid; grid-template-columns: 1fr 1fr; margin-top: 6px; }
+.taccount .tcols > div { padding: 4px 8px; font-variant-numeric: tabular-nums; min-height: 50px; }
+.taccount .tcols > div:first-child { border-right: 3px solid var(--ink); }
+.taccount small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+.chip.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
